@@ -65,12 +65,12 @@ class Task:
     @property
     def is_ready(self) -> bool:
         """Вычисляет готова ли задача"""
-        return self.status not in ['completed', 'cancelled']
+        return self.status not in ['completed', 'canceled']
 
     @property
     def age(self) -> float:
         'Возраст задачи в секундах'
-        if self.created_at:
+        if self.created_at is None:
             return 0.0
         return time.time() - self.created_at
 

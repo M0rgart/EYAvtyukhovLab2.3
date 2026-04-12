@@ -2,8 +2,6 @@ import logging
 from typing import Iterator, List, Optional, Callable, Any
 from collections import deque
 
-from django.tasks.signals import log_task_finished
-
 from models.task import Task
 from models.exceptions import InvalidStatusError
 from models.descriptors import StatusDescriptor
@@ -44,7 +42,7 @@ class TaskQueue:
         """Возвращает задачу из начала очерди (не извлекает ее)"""
         if not self._tasks:
             return None
-        task = self._tasks[0]
+        return self._tasks[0]
 
     def size(self) -> int:
         """Возвращает количество задач в очереди"""
@@ -132,4 +130,4 @@ class TaskQueue:
 
     def copy(self) -> 'TaskQueue':
         """Создание копии очереди"""
-        return TaskQueue(self._tasks)
+        return TaskQueue(list(self._tasks))

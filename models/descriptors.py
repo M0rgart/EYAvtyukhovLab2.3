@@ -153,7 +153,7 @@ class TimestampDescriptor:
     def __get__(self, obj, objtype=None):
         if obj is None:
             return self
-        if obj not in self.data and self.auto:
+        if id(obj) not in self.data and self.auto:
             self.__set__(obj, None)
         return self.data.get(id(obj))
 
