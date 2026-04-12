@@ -119,3 +119,17 @@ class TaskQueue:
         for task in self._tasks:
             if predicate(task):
                 yield task
+
+    def extend(self, tasks: List[Task]) -> None:
+        """Добавить список задач в очередь"""
+        for task in tasks:
+            self._tasks.append(task)
+        logger.info(f"Добавлено {len(tasks)} задач в очередь. Всего: {len(self._tasks)}")
+
+    def to_list(self) -> List[Task]:
+        """Преобразует очередь в список (работает с небольшой очередью)"""
+        return list(self._tasks)
+
+    def copy(self) -> 'TaskQueue':
+        """Создание копии очереди"""
+        return TaskQueue(self._tasks)
