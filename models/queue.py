@@ -21,15 +21,18 @@ class TaskQueue:
     """
 
     def __init__(self, tasks: Optional[List[Task]] = None):
+        """Инициализация очереди"""
         self._tasks = deque(tasks if tasks else [])
         self._iter_index = 0
         logger.info(f"Создана TaskQueue с {len(self._tasks)} задачами")
 
     def push(self, task: Task) -> None:
+        """Добавить задачу в конец очереди"""
         self._tasks.append(task)
         logger.debug(f"Задача {task.id} добавлена в очередь. Всего задач {len(self._tasks)}")
 
     def pop(self) -> Optional[Task]:
+        """Возвращает задачу из начала очереди (удаляет ее из очереди)"""
         if not self._tasks:
             logger.debug('Попытка pop из пустой очереди')
             return None
@@ -38,32 +41,40 @@ class TaskQueue:
         return task
 
     def peek(self) -> Optional[Task]:
+        """Возвращает задачу из начала очерди (не извлекает ее)"""
         if not self._tasks:
             return None
         task = self._tasks[0]
 
     def size(self) -> int:
+        """Возвращает количество задач в очереди"""
         return len(self._tasks)
 
     def is_empty(self) -> bool:
+        """Возвращает True если очередь пустая"""
         return len(self._tasks) == 0
 
     def clear(self) -> None:
+        """Очищает очередь"""
         cnt = len(self._tasks)
         self._tasks.clear()
         logger.info(f'Очередь очищена. Удалено {cnt} задач')
 
     def __len__(self) -> int:
+        """Возвращает размер очереди"""
         return self.size()
 
     def __bool__(self) -> bool:
-        return no self.is_empty()
+        """Возвращает True если очередь не пустая"""
+        return not self.is_empty()
 
     def __iter__(self) -> Iterator[Task]:
+        """Возвращает итератор для очереди. Поддерживает повторный обход"""
         self._iter_index = 0
         return self
 
     def __next__(self) -> Task:
+        '''Возвращает след. элемент при итерации'''
         if self._iter_index >= len(self._tasks):
             raise StopIteration
         task = self._tasks[self._iter_index]
@@ -79,6 +90,7 @@ class TaskQueue:
         return f'TaskQueue({len(self._tasks)} tasks: {list(self._tasks)[:3]})'
 
     def filter_by_status(self, status: str) -> Iterator[Task]:
+        """Ленивый фильтр по статусу"""
         if status not in StatusDescriptor.STATUSES:
             raise InvalidStatusError(f'Неверный статус {status}. Допустимые: {StatusDescriptor.STATUSES}')
         logger.debug(f'Ленивая фильтрация по статусу: {status}')
@@ -87,6 +99,7 @@ class TaskQueue:
                 yield task
 
     def filter_by_priority(self, min_priority: int = 1, max_priority: int = 4) -> Iterator[Task]:
+        """Ленивый фильтр по приоритету"""
         if not 1 <= min_priority <= 4:
             raise ValueError(f'min_priority должен быть от 1 до 4, получен: {min_priority}')
         if not 1 <= max_priority <= 4:
